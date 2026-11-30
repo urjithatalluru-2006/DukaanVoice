@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Key, Sparkles, CheckCircle, Volume2, Shield, Info } from 'lucide-react';
+import { getApiUrl } from '../config/api';
 
 export default function SettingsModal({
   isOpen,
@@ -18,7 +19,7 @@ export default function SettingsModal({
     setIsSaving(true);
     setTestResult('');
     try {
-      const res = await fetch('/api/config', {
+      const res = await fetch(getApiUrl('/api/config'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gemini_api_key: apiKey.trim() })
@@ -37,7 +38,7 @@ export default function SettingsModal({
 
   const testTTSAudio = async () => {
     try {
-      const res = await fetch('/api/tts', {
+      const res = await fetch(getApiUrl('/api/tts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

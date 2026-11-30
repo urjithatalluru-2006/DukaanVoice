@@ -7,6 +7,7 @@ import KhataLedger from './components/KhataLedger';
 import InvoiceModal from './components/InvoiceModal';
 import SettingsModal from './components/SettingsModal';
 import { useVoiceRecorder } from './hooks/useVoiceRecorder';
+import { getApiUrl } from './config/api';
 import { ShoppingBag, Package, BookOpen, History, IndianRupee, Sparkles, TrendingUp, AlertCircle } from 'lucide-react';
 
 export default function App() {
@@ -55,7 +56,7 @@ export default function App() {
   // Load Data from Backend APIs
   const fetchProducts = async () => {
     try {
-      const res = await fetch('/api/products');
+      const res = await fetch(getApiUrl('/api/products'));
       const data = await res.json();
       setProducts(data.products || []);
     } catch (e) {
@@ -65,7 +66,7 @@ export default function App() {
 
   const fetchKhata = async () => {
     try {
-      const res = await fetch('/api/khata');
+      const res = await fetch(getApiUrl('/api/khata'));
       const data = await res.json();
       setKhataCustomers(data.customers || []);
     } catch (e) {
@@ -75,7 +76,7 @@ export default function App() {
 
   const fetchSales = async () => {
     try {
-      const res = await fetch('/api/sales');
+      const res = await fetch(getApiUrl('/api/sales'));
       const data = await res.json();
       setRecentSales(data.sales || []);
     } catch (e) {
@@ -85,7 +86,7 @@ export default function App() {
 
   const fetchStatus = async () => {
     try {
-      const res = await fetch('/api/status');
+      const res = await fetch(getApiUrl('/api/status'));
       const data = await res.json();
       setGeminiConfigured(Boolean(data.gemini_configured));
       if (data.stats) {
@@ -204,7 +205,7 @@ export default function App() {
       formData.append('audio', audioBlob, 'mic_recording.webm');
       formData.append('language_code', activeLanguage);
 
-      const res = await fetch('/api/voice/process-audio', {
+      const res = await fetch(getApiUrl('/api/voice/process-audio'), {
         method: 'POST',
         body: formData
       });
@@ -250,7 +251,7 @@ export default function App() {
     if (!text.trim()) return;
     setIsProcessing(true);
     try {
-      const res = await fetch('/api/voice/process-text', {
+      const res = await fetch(getApiUrl('/api/voice/process-text'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -307,7 +308,7 @@ export default function App() {
   const handleCheckout = async (billPayload) => {
     setIsCheckingOut(true);
     try {
-      const res = await fetch('/api/sales', {
+      const res = await fetch(getApiUrl('/api/sales'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -344,7 +345,7 @@ export default function App() {
   // Khata operations
   const handleAddKhataCustomer = async (custData) => {
     try {
-      const res = await fetch('/api/khata', {
+      const res = await fetch(getApiUrl('/api/khata'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(custData)
@@ -361,7 +362,7 @@ export default function App() {
 
   const handleRecordKhataTransaction = async (customerId, type, amount, note) => {
     try {
-      const res = await fetch(`/api/khata/${customerId}/transaction`, {
+      const res = await fetch(getApiUrl(`/api/khata/${customerId}/transaction`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type, amount, note })
@@ -383,7 +384,7 @@ export default function App() {
     try {
       const product = products.find(p => p.id === productId);
       if (!product) return;
-      const res = await fetch(`/api/products/${productId}`, {
+      const res = await fetch(getApiUrl(`/api/products/${productId}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

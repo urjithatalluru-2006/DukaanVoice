@@ -1,8 +1,13 @@
 import os
+import sys
 import io
 import json
 import uuid
 import datetime
+
+# Ensure backend directory is in python path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from flask import Flask, request, jsonify, send_file, send_from_directory
 from flask_cors import CORS
 from dotenv import load_dotenv
@@ -16,11 +21,20 @@ load_dotenv()
 FRONTEND_DIST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist")
 
 app = Flask(__name__, static_folder=FRONTEND_DIST if os.path.exists(FRONTEND_DIST) else None)
-CORS(app, resources={r"/api/*": {"origins": "*"}})
+CORS(
+    app,
+    resources={r"/api/*": {"origins": "*"}},
+    methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Requested-With"]
+)
 
 # Initialize Database and Google Gemini AI Client
 init_db()
 gemini = GeminiClient()
+
+@app.route("/healthz", methods=["GET"])
+def health_check():
+    return jsonify({"status": "healthy", "service": "dukaanvoice-backend"}), 200
 
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
@@ -606,5 +620,6 @@ def direct_tts():
     })
 
 if __name__ == "__main__":
-    print("Starting DukaanVoice Flask Backend on http://localhost:5000 ...")
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    print(f"Starting DukaanVoice Flask Backend on port {port}...")
+    app.run(host="0.0.0.0", port=port, debug=False)
