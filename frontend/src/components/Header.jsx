@@ -1,5 +1,6 @@
 import React from 'react';
-import { Mic, Volume2, VolumeX, Sparkles, Settings, Store, Wifi, RefreshCw } from 'lucide-react';
+import { Volume2, VolumeX, Sparkles, Settings, Store, Globe } from 'lucide-react';
+import { LANGUAGES, getStrings } from '../config/i18n';
 
 export default function Header({ 
   geminiConfigured, 
@@ -10,17 +11,11 @@ export default function Header({
   onOpenSettings,
   isProcessing
 }) {
-  const languages = [
-    { code: 'hi-IN', label: 'हिंदी (Hindi)', short: 'हि' },
-    { code: 'en-IN', label: 'English (Indian)', short: 'EN' },
-    { code: 'ta-IN', label: 'தமிழ் (Tamil)', short: 'த' },
-    { code: 'te-IN', label: 'తెలుగు (Telugu)', short: 'తె' },
-    { code: 'mr-IN', label: 'मराठी (Marathi)', short: 'म' }
-  ];
+  const t = getStrings(activeLanguage);
 
   return (
     <header className="sticky top-0 z-40 w-full glass-panel border-b border-slate-800 px-4 lg:px-8 py-3.5 transition-all">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         
         {/* Brand / Logo */}
         <div className="flex items-center space-x-3.5">
@@ -42,13 +37,13 @@ export default function Header({
               </span>
             </div>
             <p className="text-xs text-slate-400 hidden sm:block">
-              Multilingual Voice-First Kirana Assistant & Smart POS
+              {t.subtitle}
             </p>
           </div>
         </div>
 
         {/* Center / Gemini AI Engine status badge */}
-        <div className="hidden md:flex items-center space-x-2 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800 text-xs text-slate-300">
+        <div className="hidden xl:flex items-center space-x-2 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800 text-xs text-slate-300">
           <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
           <span>Powered by</span>
           <span className="font-semibold text-amber-300">Google Gemini API</span>
@@ -56,21 +51,45 @@ export default function Header({
           <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${
             geminiConfigured ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
           }`}>
-            {geminiConfigured ? 'Gemini 2.5 Active' : 'Native + Smart Fallback'}
+            {geminiConfigured ? 'Gemini 2.5 Active' : 'Smart Hybrid Mode'}
           </span>
         </div>
 
         {/* Right Action Controls */}
         <div className="flex items-center space-x-2 sm:space-x-3">
           
-          {/* Language Selector */}
-          <div className="relative">
+          {/* Quick Language Switcher Buttons (Desktop / Tablet) */}
+          <div className="hidden md:flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl p-1 space-x-1" role="group" aria-label="Language switcher">
+            <Globe className="w-3.5 h-3.5 text-orange-400 ml-1.5 mr-0.5 shrink-0" />
+            {LANGUAGES.map((l) => {
+              const active = activeLanguage === l.code;
+              return (
+                <button
+                  key={l.code}
+                  type="button"
+                  onClick={() => onLanguageChange(l.code)}
+                  title={l.label}
+                  className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-orange-500 text-white shadow-sm shadow-orange-500/40'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
+                  }`}
+                >
+                  {l.short}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Mobile / Full Language Dropdown */}
+          <div className="relative md:hidden">
             <select
+              aria-label="Select Language"
               value={activeLanguage}
               onChange={(e) => onLanguageChange(e.target.value)}
-              className="bg-slate-900 border border-slate-700 hover:border-orange-500/50 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500/40 transition-colors"
+              className="bg-slate-900 border border-slate-700 hover:border-orange-500/50 text-slate-200 text-xs rounded-xl px-3 py-2 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500/40 transition-colors"
             >
-              {languages.map((l) => (
+              {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code} className="bg-slate-900 text-slate-100">
                   {l.label}
                 </option>
@@ -85,9 +104,10 @@ export default function Header({
 
           {/* Sound Mute/Unmute */}
           <button
+            type="button"
             onClick={onToggleSound}
             title={soundEnabled ? "Mute Voice Audio Feedback" : "Enable Voice Audio Feedback"}
-            className={`p-2 rounded-xl border transition-all ${
+            className={`p-2 rounded-xl border transition-all cursor-pointer ${
               soundEnabled 
                 ? 'bg-slate-900 border-slate-700 text-orange-400 hover:bg-orange-500/10' 
                 : 'bg-slate-900 border-slate-800 text-slate-500 hover:bg-slate-800'
@@ -98,9 +118,10 @@ export default function Header({
 
           {/* Settings / API Key */}
           <button
+            type="button"
             onClick={onOpenSettings}
             title="Configure Google Gemini API Key"
-            className="p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-orange-500/50 text-slate-300 hover:text-white transition-all"
+            className="p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-orange-500/50 text-slate-300 hover:text-white transition-all cursor-pointer"
           >
             <Settings className="w-4 h-4" />
           </button>

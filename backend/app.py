@@ -206,7 +206,7 @@ def process_voice_audio():
     products = get_all_products_dict()
 
     # 1. Process with Google Gemini Multimodal Audio
-    gemini_res = gemini.process_voice_audio_with_gemini(audio_bytes, mime_type=mime_type, products_catalog=products)
+    gemini_res = gemini.process_voice_audio_with_gemini(audio_bytes, mime_type=mime_type, products_catalog=products, language_code=lang)
 
     raw_transcript = gemini_res.get("transcript", "").strip()
     intent = gemini_res.get("intent")
@@ -299,7 +299,7 @@ def process_voice_text():
     products = get_all_products_dict()
 
     # Try Google Gemini first if configured
-    gemini_parsed = gemini.process_text_with_gemini(text, products)
+    gemini_parsed = gemini.process_text_with_gemini(text, products, language_code=lang)
 
     if gemini_parsed and gemini_parsed.get("intent") and gemini_parsed.get("intent") != "UNKNOWN":
         intent = gemini_parsed.get("intent")

@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { BookOpen, UserPlus, ArrowDownLeft, ArrowUpRight, Clock, Phone, AlertCircle, CheckCircle, Search } from 'lucide-react';
+import { getStrings } from '../config/i18n';
 
 export default function KhataLedger({
+  language = 'hi-IN',
   customers,
   onAddCustomer,
   onRecordTransaction,
   onRefresh
 }) {
+  const t = getStrings(language);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [showAddCustomerModal, setShowAddCustomerModal] = useState(false);
@@ -72,10 +75,10 @@ export default function KhataLedger({
           </div>
           <div>
             <h3 className="font-bold text-slate-100 flex items-center space-x-2">
-              <span>डिजिटल खाता बही (Khata & Udhaar Ledger)</span>
+              <span>{t.khataTitle}</span>
             </h3>
             <p className="text-[11px] text-slate-400">
-              बोलकर उधारी/जमा दर्ज करें (e.g. "रमेश को 400 रुपये उधार लिखो")
+              {t.khataHint}
             </p>
           </div>
         </div>
@@ -86,7 +89,7 @@ export default function KhataLedger({
           className="py-1.5 px-3 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center space-x-1 cursor-pointer"
         >
           <UserPlus className="w-3.5 h-3.5" />
-          <span>+ नया खाता जोड़ें</span>
+          <span>{t.addCustomerBtn}</span>
         </button>
       </div>
 
@@ -94,7 +97,7 @@ export default function KhataLedger({
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div className="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-3.5 flex items-center justify-between">
           <div>
-            <p className="text-[11px] text-slate-400 font-medium">कुल मार्केट उधारी (Total Outstanding):</p>
+            <p className="text-[11px] text-slate-400 font-medium">{t.totalOutstanding}</p>
             <p className="text-xl font-black text-amber-400 mt-0.5">₹{totalUdhaar.toFixed(2)}</p>
           </div>
           <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400">
@@ -104,8 +107,8 @@ export default function KhataLedger({
 
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
           <div>
-            <p className="text-[11px] text-slate-400 font-medium">उधारी वाले ग्राहक (Debtor Accounts):</p>
-            <p className="text-xl font-black text-slate-100 mt-0.5">{totalDebtors} <span className="text-xs font-normal text-slate-400">लोग</span></p>
+            <p className="text-[11px] text-slate-400 font-medium">{t.debtorAccounts}</p>
+            <p className="text-xl font-black text-slate-100 mt-0.5">{totalDebtors} <span className="text-xs font-normal text-slate-400">{t.peopleLabel}</span></p>
           </div>
           <div className="p-2.5 rounded-xl bg-slate-800 text-slate-300">
             <BookOpen className="w-5 h-5" />
@@ -120,7 +123,7 @@ export default function KhataLedger({
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="ग्राहक खोजें (Search by customer name or phone)..."
+          placeholder={t.searchCustomersPlaceholder}
           className="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"
         />
       </div>
@@ -161,7 +164,7 @@ export default function KhataLedger({
                 <div className="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end">
                   <div className="text-left sm:text-right">
                     <span className="text-[10px] uppercase font-bold text-slate-500 block">
-                      {hasDebt ? 'उधार बाकी (Pending)' : 'हिसाब चुकता'}
+                      {hasDebt ? t.pendingLabel : t.settledLabel}
                     </span>
                     <span className={`text-base font-black ${hasDebt ? 'text-amber-400' : 'text-emerald-400'}`}>
                       ₹{c.balance.toFixed(2)}
@@ -172,21 +175,21 @@ export default function KhataLedger({
                     {/* Record Payment (जमा) */}
                     <button
                       onClick={() => handleOpenTxn(c, 'payment')}
-                      title="Record Payment / जमा लें"
+                      title="Record Payment"
                       className="py-1.5 px-2.5 bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer"
                     >
                       <ArrowDownLeft className="w-3.5 h-3.5" />
-                      <span>जमा</span>
+                      <span>{t.jamaBtn}</span>
                     </button>
 
                     {/* Record Credit (उधार) */}
                     <button
                       onClick={() => handleOpenTxn(c, 'credit')}
-                      title="Give Credit / उधार दें"
+                      title="Give Credit"
                       className="py-1.5 px-2.5 bg-amber-500/20 hover:bg-amber-500 text-amber-400 hover:text-white border border-amber-500/30 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer"
                     >
                       <ArrowUpRight className="w-3.5 h-3.5" />
-                      <span>उधार</span>
+                      <span>{t.udhaarBtn}</span>
                     </button>
                   </div>
                 </div>

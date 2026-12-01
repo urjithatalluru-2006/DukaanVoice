@@ -14,6 +14,7 @@ export function useVoiceRecorder({ onRecordingComplete, language = 'hi-IN' }) {
   const timerRef = useRef(null);
   const chunksRef = useRef([]);
   const recognitionRef = useRef(null);
+  const liveTranscriptRef = useRef('');
 
   // Setup Web Speech Recognition for live interim visual feedback
   useEffect(() => {
@@ -22,13 +23,14 @@ export function useVoiceRecorder({ onRecordingComplete, language = 'hi-IN' }) {
       const recognition = new SpeechRecognition();
       recognition.continuous = true;
       recognition.interimResults = true;
-      recognition.lang = language === 'en-IN' ? 'en-IN' : 'hi-IN';
+      recognition.lang = language || 'hi-IN';
 
       recognition.onresult = (event) => {
         let currentTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
+        for (let i = 0; i < event.results.length; ++i) {
           currentTranscript += event.results[i][0].transcript;
         }
+        liveTranscriptRef.current = currentTranscript;
         setLiveTranscript(currentTranscript);
       };
 
@@ -61,6 +63,7 @@ export function useVoiceRecorder({ onRecordingComplete, language = 'hi-IN' }) {
   const startRecording = async () => {
     try {
       chunksRef.current = [];
+      liveTranscriptRef.current = '';
       setLiveTranscript('');
       setRecordingDuration(0);
 
@@ -115,7 +118,7 @@ export function useVoiceRecorder({ onRecordingComplete, language = 'hi-IN' }) {
         setAudioLevel(0);
 
         if (onRecordingComplete) {
-          onRecordingComplete(audioBlob, liveTranscript);
+          onRecordingComplete(audioBlob, liveTranscriptRef.current);
         }
       };
 
@@ -134,7 +137,7 @@ export function useVoiceRecorder({ onRecordingComplete, language = 'hi-IN' }) {
       // Start speech recognition
       if (recognitionRef.current) {
         try {
-          recognitionRef.current.lang = language === 'en-IN' ? 'en-IN' : 'hi-IN';
+          recognitionRef.current.lang = language || 'hi-IN';
           recognitionRef.current.start();
         } catch (e) {
           console.warn('Recognition already active:', e);

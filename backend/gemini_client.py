@@ -6,6 +6,14 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+LANG_NAMES = {
+    "hi-IN": "Hindi / Hinglish",
+    "en-IN": "Indian English",
+    "ta-IN": "Tamil",
+    "te-IN": "Telugu",
+    "mr-IN": "Marathi",
+}
+
 class GeminiClient:
     def __init__(self, api_key=None):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY", "").strip()
@@ -27,12 +35,13 @@ class GeminiClient:
     def is_configured(self):
         return bool(self.api_key and self.client)
 
-    def process_voice_audio_with_gemini(self, audio_bytes, mime_type="audio/webm", products_catalog=[]):
+    def process_voice_audio_with_gemini(self, audio_bytes, mime_type="audio/webm", products_catalog=[], language_code="hi-IN"):
         """
         Multimodal Audio Understanding with Google Gemini:
         Sends recorded voice audio bytes directly to Gemini to transcribe, understand intent,
         extract Kirana entities, and generate conversational Indian retail response.
         """
+        lang_label = LANG_NAMES.get(language_code, "Hindi / Hinglish")
         if self.is_configured():
             try:
                 from google.genai import types
@@ -45,7 +54,7 @@ class GeminiClient:
                 catalog_str = "\n".join(catalog_hints)
 
                 system_prompt = f"""You are DukaanVoice AI, an expert Indian Kirana store assistant.
-Listen carefully to the audio file recorded by a shopkeeper in Hindi, Hinglish, or English.
+Listen carefully to the audio file recorded by a shopkeeper (preferred language: {lang_label}, code: {language_code}, or mixed Indian English).
 1. Transcribe the exact words spoken.
 2. Identify the intent:
    - ADD_TO_CART: adding items to bill/cart
@@ -77,7 +86,7 @@ Output strictly valid JSON with no markdown wrapping:
     "unit": "<unit>",
     "payment_mode": "Cash|UPI|Khata"
   }},
-  "spoken_response": "<Conversational response in Hindi/Hinglish to speak back to the shopkeeper>"
+  "spoken_response": "<Conversational response in {lang_label} to speak back to the shopkeeper>"
 }}
 """
                 # Normalize mime type for Gemini
@@ -135,7 +144,7 @@ Output strictly valid JSON with no markdown wrapping:
                 with sr.AudioFile(audio_file) as source:
                     audio_data = r.record(source)
                     try:
-                        transcript = r.recognize_google(audio_data, language="hi-IN")
+                        transcript = r.recognize_google(audio_data, language=language_code or "hi-IN")
                     except Exception:
                         transcript = r.recognize_google(audio_data, language="en-IN")
 
@@ -155,10 +164,11 @@ Output strictly valid JSON with no markdown wrapping:
             "message": "आवाज़ समझ नहीं आई, कृपया पुनः बोलें / Could not process audio."
         }
 
-    def process_text_with_gemini(self, text, products_catalog=[]):
+    def process_text_with_gemini(self, text, products_catalog=[], language_code="hi-IN"):
         """
         Understand Kirana voice command text with Google Gemini
         """
+        lang_label = LANG_NAMES.get(language_code, "Hindi / Hinglish")
         if self.is_configured() and text:
             try:
                 from google.genai import types
@@ -170,7 +180,7 @@ Output strictly valid JSON with no markdown wrapping:
                 catalog_str = "\n".join(catalog_hints)
 
                 prompt = f"""You are DukaanVoice AI, an expert Indian Kirana POS assistant.
-Parse this user command: "{text}"
+Parse this user command (preferred language: {lang_label}, code: {language_code}): "{text}"
 Match against Catalog:
 {catalog_str}
 
@@ -187,7 +197,7 @@ Output JSON strictly:
     "unit": "<unit>",
     "payment_mode": "Cash|UPI|Khata"
   }},
-  "spoken_response": "<Conversational response in Hindi to speak back>"
+  "spoken_response": "<Conversational response in {lang_label} to speak back>"
 }}
 """
                 response = self.client.models.generate_content(
@@ -230,7 +240,14 @@ Output JSON strictly:
         # Fallback to gTTS if network available
         try:
             from gtts import gTTS
-            lang = "hi" if "hi" in language_code else "en"
+            lang_map = {
+                "hi-IN": "hi",
+                "en-IN": "en",
+                "ta-IN": "ta",
+                "te-IN": "te",
+                "mr-IN": "mr",
+            }
+            lang = lang_map.get(language_code, (language_code or "hi-IN").split("-")[0])
             tts = gTTS(text=text, lang=lang, slow=False)
             fp = io.BytesIO()
             tts.write_to_fp(fp)

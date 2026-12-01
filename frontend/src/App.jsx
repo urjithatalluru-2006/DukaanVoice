@@ -8,6 +8,7 @@ import InvoiceModal from './components/InvoiceModal';
 import SettingsModal from './components/SettingsModal';
 import { useVoiceRecorder } from './hooks/useVoiceRecorder';
 import { getApiUrl } from './config/api';
+import { getStrings } from './config/i18n';
 import { ShoppingBag, Package, BookOpen, History, IndianRupee, Sparkles, TrendingUp, AlertCircle } from 'lucide-react';
 
 export default function App() {
@@ -16,10 +17,26 @@ export default function App() {
   const [recentSales, setRecentSales] = useState([]);
   const [cartItems, setCartItems] = useState([]);
   const [activeTab, setActiveTab] = useState('pos'); // 'pos', 'catalog', 'khata', 'history'
-  const [activeLanguage, setActiveLanguage] = useState('hi-IN');
+  const [activeLanguage, setActiveLanguage] = useState(() => {
+    try {
+      return localStorage.getItem('dukaanvoice_lang') || 'hi-IN';
+    } catch {
+      return 'hi-IN';
+    }
+  });
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [sarvamConfigured, setSarvamConfigured] = useState(false);
   const [geminiConfigured, setGeminiConfigured] = useState(false);
+
+  const t = getStrings(activeLanguage);
+
+  const handleLanguageChange = (langCode) => {
+    setActiveLanguage(langCode);
+    try {
+      localStorage.setItem('dukaanvoice_lang', langCode);
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -47,8 +64,9 @@ export default function App() {
       activeAudioRef.current = audio;
       audio.play().catch(e => console.warn('Audio play error:', e));
     } else if (fallbackText && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(fallbackText);
-      utterance.lang = activeLanguage === 'en-IN' ? 'en-IN' : 'hi-IN';
+      utterance.lang = activeLanguage || 'hi-IN';
       window.speechSynthesis.speak(utterance);
     }
   }, [soundEnabled, activeLanguage]);
@@ -407,7 +425,7 @@ export default function App() {
       <Header
         geminiConfigured={geminiConfigured}
         activeLanguage={activeLanguage}
-        onLanguageChange={setActiveLanguage}
+        onLanguageChange={handleLanguageChange}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled(prev => !prev)}
         onOpenSettings={() => setIsSettingsOpen(true)}
@@ -421,7 +439,7 @@ export default function App() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="glass-panel p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between">
             <div>
-              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">आज की बिक्री (Sales)</p>
+              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">{t.todaySales}</p>
               <p className="text-lg font-black text-emerald-400 mt-0.5">₹{stats.today_sales_revenue?.toFixed(2) || '0.00'}</p>
             </div>
             <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
@@ -431,7 +449,7 @@ export default function App() {
 
           <div className="glass-panel p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between">
             <div>
-              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">आज के बिल (Invoices)</p>
+              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">{t.todayInvoices}</p>
               <p className="text-lg font-black text-slate-100 mt-0.5">{stats.today_sales_count || 0}</p>
             </div>
             <div className="p-2 rounded-xl bg-slate-800 text-slate-300">
@@ -441,7 +459,7 @@ export default function App() {
 
           <div className="glass-panel p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between">
             <div>
-              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">कुल उधारी (Khata Debt)</p>
+              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">{t.totalUdhaar}</p>
               <p className="text-lg font-black text-amber-400 mt-0.5">₹{stats.total_pending_udhaar?.toFixed(2) || '0.00'}</p>
             </div>
             <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400">
@@ -451,8 +469,8 @@ export default function App() {
 
           <div className="glass-panel p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between">
             <div>
-              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">दुकान सामान (Catalog)</p>
-              <p className="text-lg font-black text-orange-400 mt-0.5">{products.length} <span className="text-xs font-normal text-slate-400">आइटम</span></p>
+              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">{t.catalogCount}</p>
+              <p className="text-lg font-black text-orange-400 mt-0.5">{products.length} <span className="text-xs font-normal text-slate-400">{t.itemsLabel}</span></p>
             </div>
             <div className="p-2 rounded-xl bg-orange-500/10 text-orange-400">
               <Package className="w-4 h-4" />
@@ -462,6 +480,7 @@ export default function App() {
 
         {/* PRIMARY VOICE ASSISTANT ORB (Centerpiece) */}
         <VoiceOrb
+          language={activeLanguage}
           isRecording={isRecording}
           audioLevel={audioLevel}
           liveTranscript={liveTranscript}
@@ -474,17 +493,17 @@ export default function App() {
         />
 
         {/* Tabs Navigation */}
-        <div className="flex items-center space-x-2 border-b border-slate-800 pb-2">
+        <div className="flex items-center space-x-2 border-b border-slate-800 pb-2 overflow-x-auto">
           <button
             onClick={() => setActiveTab('pos')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'pos'
                 ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30'
                 : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
             }`}
           >
             <ShoppingBag className="w-4 h-4" />
-            <span>POS बिलिंग (Billing Cart)</span>
+            <span>{t.tabPos}</span>
             {cartItems.length > 0 && (
               <span className="bg-white text-orange-600 px-1.5 py-0.2 rounded-full text-[10px] font-black">
                 {cartItems.length}
@@ -494,38 +513,38 @@ export default function App() {
 
           <button
             onClick={() => setActiveTab('catalog')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'catalog'
                 ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30'
                 : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
             }`}
           >
             <Package className="w-4 h-4" />
-            <span>दुकान सामान व स्टॉक (Catalog)</span>
+            <span>{t.tabCatalog}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('khata')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'khata'
                 ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30'
                 : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
             }`}
           >
             <BookOpen className="w-4 h-4" />
-            <span>खाता बही (Khata & Udhaar)</span>
+            <span>{t.tabKhata}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('history')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'history'
                 ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30'
                 : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
             }`}
           >
             <History className="w-4 h-4" />
-            <span>बिक्री इतिहास (Sales History)</span>
+            <span>{t.tabHistory}</span>
           </button>
         </div>
 
@@ -537,6 +556,7 @@ export default function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7">
                 <BillingPOS
+                  language={activeLanguage}
                   cartItems={cartItems}
                   onUpdateQuantity={handleUpdateQuantity}
                   onRemoveItem={handleRemoveItem}
@@ -550,6 +570,7 @@ export default function App() {
               {/* Quick Catalog Side view for easy click-to-add */}
               <div className="lg:col-span-5">
                 <ProductCatalog
+                  language={activeLanguage}
                   products={products}
                   onAddToCart={handleAddToCart}
                   onUpdateStock={handleUpdateStock}
@@ -562,6 +583,7 @@ export default function App() {
           {activeTab === 'catalog' && (
             <div className="h-[650px]">
               <ProductCatalog
+                language={activeLanguage}
                 products={products}
                 onAddToCart={handleAddToCart}
                 onUpdateStock={handleUpdateStock}
@@ -573,6 +595,7 @@ export default function App() {
           {activeTab === 'khata' && (
             <div className="h-[650px]">
               <KhataLedger
+                language={activeLanguage}
                 customers={khataCustomers}
                 onAddCustomer={handleAddKhataCustomer}
                 onRecordTransaction={handleRecordKhataTransaction}
@@ -587,9 +610,9 @@ export default function App() {
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h3 className="font-bold text-slate-100 flex items-center space-x-2">
                   <History className="w-5 h-5 text-orange-400" />
-                  <span>हालिया बिक्री रसीदें (Recent Sales Invoices)</span>
+                  <span>{t.recentInvoices}</span>
                 </h3>
-                <span className="text-xs text-slate-400">{recentSales.length} Total Bills</span>
+                <span className="text-xs text-slate-400">{recentSales.length} {t.totalBills}</span>
               </div>
 
               <div className="overflow-x-auto">

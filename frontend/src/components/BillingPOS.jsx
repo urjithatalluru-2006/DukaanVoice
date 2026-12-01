@@ -3,8 +3,10 @@ import {
   ShoppingCart, Trash2, Plus, Minus, CreditCard, Banknote, 
   BookOpen, Receipt, CheckCircle, UserCheck, AlertCircle, Sparkles 
 } from 'lucide-react';
+import { getStrings } from '../config/i18n';
 
 export default function BillingPOS({
+  language = 'hi-IN',
   cartItems,
   onUpdateQuantity,
   onRemoveItem,
@@ -13,6 +15,7 @@ export default function BillingPOS({
   khataCustomers,
   isCheckingOut
 }) {
+  const t = getStrings(language);
   const [customerName, setCustomerName] = useState('Walk-in Customer / नकद ग्राहक');
   const [customerPhone, setCustomerPhone] = useState('');
   const [paymentMode, setPaymentMode] = useState('Cash'); // Cash, UPI, Khata
@@ -67,7 +70,7 @@ export default function BillingPOS({
           </div>
           <div>
             <h3 className="font-bold text-slate-100 flex items-center space-x-2">
-              <span>सक्रिय बिल (Active POS Bill)</span>
+              <span>{t.activeBill}</span>
               {cartItems.length > 0 && (
                 <span className="bg-orange-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full">
                   {cartItems.length}
@@ -75,7 +78,7 @@ export default function BillingPOS({
               )}
             </h3>
             <p className="text-[11px] text-slate-400">
-              बोलकर या क्लिक करके सामान जोड़ें
+              {t.activeBillHint}
             </p>
           </div>
         </div>
@@ -87,7 +90,7 @@ export default function BillingPOS({
             className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 px-2.5 py-1.5 rounded-xl border border-red-500/20 transition-all flex items-center space-x-1 cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>खाली करें (Clear)</span>
+            <span>{t.clearBtn}</span>
           </button>
         )}
       </div>
@@ -100,10 +103,10 @@ export default function BillingPOS({
               <ShoppingCart className="w-6 h-6" />
             </div>
             <p className="text-sm font-semibold text-slate-300 font-hindi">
-              बिल खाली है (Cart is Empty)
+              {t.cartEmptyTitle}
             </p>
             <p className="text-xs text-slate-500 mt-1 max-w-xs">
-              माइक पर बोलें: <span className="text-orange-400">"2 किलो चीनी और 1 पैकेट मैगी"</span> या कैटलॉग से सामान चुनें
+              {t.cartEmptyHint}
             </p>
           </div>
         ) : (
@@ -167,17 +170,17 @@ export default function BillingPOS({
         {/* Customer Select / Input */}
         <div>
           <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-            ग्राहक का नाम (Customer / Khata Account):
+            {t.customerLabel}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select
               onChange={handleSelectKhataCustomer}
               className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-orange-500 cursor-pointer"
             >
-              <option value="">-- नकद ग्राहक (Walk-in Customer) --</option>
+              <option value="">{t.walkInOption}</option>
               {khataCustomers.map(c => (
                 <option key={c.id} value={c.id}>
-                  {c.customer_name} (बाकी: ₹{c.balance})
+                  {c.customer_name} (₹{c.balance})
                 </option>
               ))}
             </select>
@@ -186,7 +189,7 @@ export default function BillingPOS({
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="ग्राहक का नाम"
+              placeholder={t.customerLabel}
               className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-orange-500 font-hindi"
             />
           </div>
@@ -195,7 +198,7 @@ export default function BillingPOS({
         {/* Payment Mode Selector */}
         <div>
           <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-            भुगतान का माध्यम (Payment Mode):
+            {t.paymentModeLabel}
           </label>
           <div className="grid grid-cols-3 gap-2">
             <button
@@ -208,7 +211,7 @@ export default function BillingPOS({
               }`}
             >
               <Banknote className="w-3.5 h-3.5" />
-              <span>नकद (Cash)</span>
+              <span>{t.cashBtn}</span>
             </button>
 
             <button
@@ -221,7 +224,7 @@ export default function BillingPOS({
               }`}
             >
               <CreditCard className="w-3.5 h-3.5" />
-              <span>UPI / QR</span>
+              <span>{t.upiBtn}</span>
             </button>
 
             <button
@@ -234,7 +237,7 @@ export default function BillingPOS({
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>उधार (Khata)</span>
+              <span>{t.khataBtn}</span>
             </button>
           </div>
         </div>
@@ -242,11 +245,11 @@ export default function BillingPOS({
         {/* Pricing Summary */}
         <div className="bg-slate-950/80 rounded-2xl p-3 border border-slate-800/80 space-y-1.5">
           <div className="flex justify-between text-xs text-slate-400">
-            <span>उप-कुल (Subtotal):</span>
+            <span>{t.subtotal}</span>
             <span className="font-semibold text-slate-200">₹{subtotal.toFixed(2)}</span>
           </div>
           <div className="flex justify-between items-center text-xs text-slate-400">
-            <span>छूट (Discount ₹):</span>
+            <span>{t.discount}</span>
             <input
               type="number"
               min="0"
@@ -256,7 +259,7 @@ export default function BillingPOS({
             />
           </div>
           <div className="border-t border-slate-800 pt-2 mt-1 flex justify-between items-center">
-            <span className="text-sm font-bold text-slate-100">कुल राशि (Net Payable):</span>
+            <span className="text-sm font-bold text-slate-100">{t.netPayable}</span>
             <span className="text-xl font-black text-orange-400">₹{totalAmount.toFixed(2)}</span>
           </div>
         </div>
@@ -270,12 +273,12 @@ export default function BillingPOS({
           {isCheckingOut ? (
             <>
               <Sparkles className="w-5 h-5 animate-spin" />
-              <span>बिल जनरेट हो रहा है...</span>
+              <span>{t.generatingBill}</span>
             </>
           ) : (
             <>
               <Receipt className="w-5 h-5" />
-              <span>पक्का बिल बनाएं (Generate Bill) • ₹{totalAmount.toFixed(2)}</span>
+              <span>{t.generateBill} • ₹{totalAmount.toFixed(2)}</span>
             </>
           )}
         </button>
